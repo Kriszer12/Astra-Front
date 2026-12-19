@@ -14,9 +14,17 @@ jobs:
           distribution: "temurin"
           java-version: "17"
       - run: |
-          mkdir -p www
-          FOUND_HTML=$(find . -maxdepth 3 -name "index.html" ! -path "./www/*" | head -n 1)
+          set -e
+          mkdir -p www tmp_extract
+          ls -la
+          ZIP_FILE=$(find . -maxdepth 2 -name ".zip" ! -path "./.git/" | head -n 1 || true)
+          if [ -n "$ZIP_FILE" ]; then
+            echo "Extracting ZIP: $ZIP_FILE"
+            unzip -q "$ZIP_FILE" -d tmp_extract
+          fi
+          FOUND_HTML=$(find . tmp_extract -maxdepth 4 -name "index.html" ! -path "./www/*" | head -n 1 || true)
           echo "Found HTML: $FOUND_HTML"
+          test -n "$FOUND_HTML"
           SRC_DIR=$(dirname "$FOUND_HTML")
           cp -r "$SRC_DIR"/. www/
           npm init -y
